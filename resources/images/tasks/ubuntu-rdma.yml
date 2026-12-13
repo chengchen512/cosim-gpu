@@ -1,0 +1,85 @@
+# SPDX-License-Identifier: Apache-2.0
+- name: Install the matching kernel and Ionic drivers
+  vars:
+    ionic_ref: >-
+      {{ lookup('ansible.builtin.file', cosim_provision_files.kernel_contract)
+         | regex_search('set\(IONIC_KERNEL_REF "([^"]+)"', '\1') | first }}
+    provider_version: >-
+      {{ lookup('ansible.builtin.file', cosim_provision_files.guest_contract)
+         | regex_search('(?m)^RDMA_CORE_VERSION=(.+)$', '\1') | first }}
+  block:
+    - name: Install build tools and the upstream verbs provider
+      ansible.builtin.apt:
+        update_cache: true
+        install_recommends: false
+        name:
+          - build-essential
+          - dkms
+          - git
+          - pahole
+          - pciutils
+          - rdma-core
+          - ibverbs-utils
+          - libibverbs-dev
+          - iproute2
+          - linux-base
+          - initramfs-tools
+          - wget
+          - wireless-regdb
+
+    - name: Check the installed provider version
+      ansible.builtin.command: dpkg-query -W -f=${Version} rdma-core
+      register: provider
+      changed_when: false
+      failed_when: provider.stdout.split('-')[0] != provider_version
+
+    - name: Create provisioning and result directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/cosim/ionic/patches
+
+    - name: Copy the upstream driver contract and build inputs
+      ansible.builtin.copy:
+        src: "{{ cosim_provision_files[item] }}"
+        dest: "/opt/cosim/ionic/{{ item }}"
+        mode: '0644'
+      loop: [kernel_install, kernel_contract, fetch_ionic, setup_ionic]
+
+    - name: Stage the upstream driver patch
+      ansible.builtin.copy:
+        src: "{{ cosim_provision_files.uc_patch }}"
+        dest: /opt/cosim/ionic/patches/0002-uc.patch
+        mode: '0644'
+
+    - name: Install the matching mainline kernel and headers
+      ansible.builtin.command:
+        argv: [python3, /opt/cosim/ionic/kernel_install, /opt/cosim/ionic/kernel_contract]
+
+    - name: Boot the selected kernel before building its driver modules
+      ansible.builtin.reboot:
+        reboot_timeout: 300
+
+    - name: Check the running kernel against the driver contract
+      ansible.builtin.command: uname -r
+      register: running_kernel
+      changed_when: false
+      failed_when: not running_kernel.stdout.startswith(ionic_ref[1:] ~ '-')
+
+    - name: Fetch and patch the matching ionic sources
+      ansible.builtin.command:
+        argv:
+          - bash
+          - /opt/cosim/ionic/fetch_ionic
+          - --source-dir
+          - /opt/cosim/ionic/source
+          - --kernel-ref
+          - '{{ ionic_ref }}'
+          - --patches-dir
+          - /opt/cosim/ionic/patches
+
+    - name: Build and install the upstream ionic DKMS modules
+      ansible.builtin.command:
+        argv: [bash, /opt/cosim/ionic/setup_ionic, --source-dir, /opt/cosim/ionic/source, --kernel-ref, '{{ ionic_ref }}']
