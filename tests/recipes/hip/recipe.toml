@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 entry = "run.sh"
+requires = ["hip"]
+min_gpus = 1
 
 [environment]
 HSA_ENABLE_INTERRUPT = "0"
