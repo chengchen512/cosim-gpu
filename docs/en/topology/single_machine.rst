@@ -44,8 +44,9 @@ Composition of a machine
 Process fan-out
 ---------------
 
-- A machine has exactly one host process; every device is a separate process, so ``count: 8`` yields eight device processes.
-- The gem5 MI300X adapter starts one GPU per process (``--num-gpus=1``); more GPUs means more device entries.
+- A machine has one host process. Each entry in ``devices`` is a simulator instance, with one process per instance.
+- Within an entry, ``devices: 8`` exposes eight cards from that instance; ``count: 8`` repeats eight instances. Both default to one.
+- gem5 MI300X uses native ``--num-gpus`` grouping, with a socket and VRAM region for each card.
 - Devices start before the vHost: a ready device hands a lease to each vHost
   that depends on it, and exits only after its last lease is released.
 - There is no waiting between machines; several machines in one document are independent, see :doc:`multi_machine`.

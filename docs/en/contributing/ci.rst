@@ -135,6 +135,32 @@ referenced ``tests/recipes/<suite>/recipe.toml`` declares:
 - ``files``: shared destination paths mapped to workspace-relative inputs;
 - ``workloads``: records with ``name``, ``source`` and ``pass_pattern``;
 - optional default ``environment`` and ``unset`` values.
+- optional ``network`` (boolean) attaches each guest in a multi-machine
+  topology to a shared private L2 control network.
+
+``just test-machine <topology> --dry-run`` lists the image and applicable
+suites. Omit ``--dry-run`` to run them on the built image. For slow multi-GPU
+initialization, use ``--test-timeout <seconds>`` to adjust the time limit per
+guest test. Each guest must provide the software in ``requires``.
+The suite sets a minimum machine count with ``min_machines``, a minimum GPU
+count per machine with ``min_gpus``, and a minimum total GPU count across
+the cluster with ``min_total_gpus``.
+
+When each machine has at least one GPU, the cluster has at least two GPUs in
+total, and the image provides RCCL, the runner selects ``rccl``. On a single
+machine it runs local AllReduce across all GPUs; across multiple machines it
+runs AllReduce over all cluster GPUs, automatically using ``NET/IB`` when RDMA
+endpoints are published and ``NET/Socket`` otherwise. A single machine skips
+cross-machine RDMA tests even with multiple NICs.
+
+Before vfio-user readiness, the backend publishes endpoints in
+``node_dir/guest.json`` (``{"endpoints": [...]}``). The runner pairs endpoints
+by ``type`` and ``domain`` across machines over the shared control network.
+Every machine needs a peer on another machine in the same domain. Each guest
+receives its jobs in ``context.json``. A job specifies ``type``, the ``server``
+and ``client`` endpoints, the ``port`` and either ``listen`` or the destination
+``host``. The RDMA and cross-machine RCCL suites use the endpoints' ``gid`` and
+``mac`` for transfers.
 
 The HIP suite owns HIP compilation, GPU checks and the workload set. Target ISA
 and compiler flags come from ``[compute]`` in ``device.toml``. Another vendor's
@@ -145,7 +171,7 @@ referenced machine.
 .. code-block:: bash
 
    just test-regression artifacts/my-regression \
-       build/images/ubuntu/24.04/x86_64/rocm/10.3 \
+       build/images/ubuntu/24.04/x86_64/rocm/10.3+hip \
        ubuntu-mi455x
 
 The output contains provenance, per-workload manifests/logs/verdicts, the result
