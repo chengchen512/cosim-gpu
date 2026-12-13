@@ -188,7 +188,7 @@ fn plan_machine(
             },
             env,
         )?);
-        sockets.push(socket);
+        sockets.push(device.adapter.sockets(device, &socket)?);
     }
     let directory = layout.vhost_dir(&machine.id);
     let qmp = layout.vhost_qmp(&machine.id);
@@ -219,7 +219,13 @@ fn plan_machine(
             .devices
             .iter()
             .zip(&sockets)
-            .map(|(device, socket)| VhostDevice { device, socket })
+            .flat_map(|(device, sockets)| {
+                device
+                    .devices
+                    .iter()
+                    .zip(sockets)
+                    .map(move |(id, socket)| VhostDevice { id, device, socket })
+            })
             .collect(),
     };
     let launch = machine.vhost.launch(&context)?;
