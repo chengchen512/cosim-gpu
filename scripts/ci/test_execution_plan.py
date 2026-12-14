@@ -88,6 +88,7 @@ pass_pattern="verified"
             paths = [
                 "vm",
                 "tt-model",
+                "tt-pci",
                 "vendor-firmware",
                 "vendor-boot",
                 "unrelated",
@@ -138,7 +139,10 @@ pass_pattern="verified"
             with patch(
                 "resources.execution.simulator_recipe",
                 side_effect=lambda _, name: SimpleNamespace(
-                    source=root / "third_party" / name
+                    sources=tuple(
+                        root / "third_party" / item
+                        for item in ([name, "tt-pci"] if name == "tt-model" else [name])
+                    )
                 ),
             ):
                 selected = sources(root, topologies=[topology])
@@ -146,6 +150,7 @@ pass_pattern="verified"
                 selected,
                 [
                     "third_party/tt-model",
+                    "third_party/tt-pci",
                     "third_party/vendor-boot",
                     "third_party/vendor-firmware",
                     "third_party/vm",

@@ -372,6 +372,9 @@ pub struct MemoryRegion {
 #[derive(Clone, Debug, Default, Deserialize, JsonSchema, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Pci {
+    /// Attach directly to the root bus when a bridge window cannot fit.
+    #[serde(default)]
+    pub root_bus: bool,
     /// PCI vendor identifier.
     pub vendor_id: Option<u16>,
     /// PCI device identifier.

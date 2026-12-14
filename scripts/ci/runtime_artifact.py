@@ -36,34 +36,37 @@ def source_identity(
     subprocess.run(
         ["git", "-C", str(ROOT), "diff", "--quiet", "HEAD", "--"], check=True
     )
-    modules = submodule_paths(ROOT, [recipe.source])
-    source = (
-        modules[0] if modules else recipe.source.relative_to(ROOT).as_posix()
-    )
-    expected = subprocess.check_output(
-        [
-            "git",
-            "-C",
-            str(ROOT),
-            "rev-parse",
-            f"HEAD:{source}",
-        ],
-        text=True,
-    ).strip()
-    if modules and require_checkout:
-        directory = ROOT / source
-        revision = subprocess.check_output(
-            ["git", "-C", str(directory), "rev-parse", "HEAD"], text=True
-        ).strip()
-        subprocess.run(
-            ["git", "-C", str(directory), "diff", "--quiet", "HEAD", "--"],
-            check=True,
+    revisions = []
+    for path in recipe.sources:
+        modules = submodule_paths(ROOT, [path])
+        source = (
+            modules[0] if modules else path.relative_to(ROOT).as_posix()
         )
-        if revision != expected:
-            raise ValueError(
-                "simulator checkout differs from the project's gitlink"
+        expected = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "rev-parse",
+                f"HEAD:{source}",
+            ],
+            text=True,
+        ).strip()
+        if modules and require_checkout:
+            directory = ROOT / source
+            revision = subprocess.check_output(
+                ["git", "-C", str(directory), "rev-parse", "HEAD"], text=True
+            ).strip()
+            subprocess.run(
+                ["git", "-C", str(directory), "diff", "--quiet", "HEAD", "--"],
+                check=True,
             )
-    return {"project": project, "simulator": expected}
+            if revision != expected:
+                raise ValueError(
+                    "simulator checkout differs from the project's gitlink"
+                )
+        revisions.append(expected)
+    return {"project": project, "simulator": "+".join(revisions)}
 
 
 def image_id(image: str) -> str:

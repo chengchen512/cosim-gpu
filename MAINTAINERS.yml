@@ -115,6 +115,25 @@
     rocjitsu MI455X GPU model used as the accelerator backend behind the QEMU
     vfio-user device.
 
+"Accelerator Backend: Tenstorrent Wormhole":
+  status: maintained
+  maintainers:
+    - zevorn
+    - fengyuanyu1
+  files:
+    - resources/simulators/ttsim/
+    - resources/devices/accelerator/wormhole/
+    - resources/images/recipes/ubuntu/24.04/x86_64/tt-kmd/
+    - resources/machines/ubuntu-wormhole.yaml
+    - tests/recipes/ttsim/
+    - tests/regressions/ubuntu-wormhole.toml
+    - docs/en/simulators/ttsim.rst
+    - docs/zh/simulators/ttsim.rst
+  files-regex:
+    - ^third_party/ttsim$
+    - ^third_party/ttsim-qemu$
+  description: Wormhole TTSim PCI device and BRISC regression.
+
 "Accelerator Backend: SST Multi-node":
   status: maintained
   maintainers:

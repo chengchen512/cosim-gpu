@@ -38,6 +38,7 @@
 
    [source]
    path = "third_party/<name>"
+   extra = []  # 可选的附加源码子模块
 
    [build]
    entry = "build.py"

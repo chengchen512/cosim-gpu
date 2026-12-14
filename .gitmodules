@@ -14,3 +14,11 @@
 	path = third_party/rocm-systems
 	url = https://github.com/ROCm/rocm-systems.git
 	shallow = true
+[submodule "third_party/ttsim"]
+	path = third_party/ttsim
+	url = https://github.com/tenstorrent/ttsim.git
+	shallow = true
+[submodule "third_party/ttsim-qemu"]
+	path = third_party/ttsim-qemu
+	url = https://github.com/tenstorrent/ttsim-qemu.git
+	shallow = true

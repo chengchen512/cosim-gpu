@@ -65,7 +65,7 @@ def catalog(workspace: Path = ROOT, launcher: Path | None = None) -> dict:
         builds = {}
         for simulator_name in plan["simulators"]:
             simulator = simulator_recipe(workspace, simulator_name)
-            inputs.extend((simulator.directory, simulator.source))
+            inputs.extend((simulator.directory, *simulator.sources))
             builds[simulator_name] = targets(
                 topology, simulator_name, workspace
             )

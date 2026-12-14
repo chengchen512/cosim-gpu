@@ -1,0 +1,96 @@
+# SPDX-License-Identifier: Apache-2.0
+- name: Provision the tt-kmd software stack
+  hosts: default
+  become: true
+  gather_facts: true
+  vars:
+    kernel_release: "{{ cosim_recipe_variables.kernel_release }}"
+    kernel_version: "{{ cosim_recipe_variables.kernel_version }}"
+  tasks:
+    - name: Validate Ubuntu base
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == 'Ubuntu'
+          - ansible_distribution_version == '24.04'
+    - name: Disable periodic updates
+      ansible.builtin.import_tasks: "{{ cosim_provision_files.disable_periodic_apt }}"
+    - name: Install pinned kernel and driver build tools
+      ansible.builtin.apt:
+        update_cache: true
+        lock_timeout: 600
+        install_recommends: false
+        name:
+          - "linux-image-{{ kernel_release }}={{ kernel_version }}"
+          - "linux-modules-{{ kernel_release }}={{ kernel_version }}"
+          - "linux-headers-{{ kernel_release }}={{ kernel_version }}"
+          - build-essential
+          - pciutils
+    - name: Create build directories
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - /opt/cosim/tt-kmd
+        - /usr/local/include/tenstorrent
+    - name: Download pinned driver sources
+      ansible.builtin.get_url:
+        url: "https://codeload.github.com/tenstorrent/tt-kmd/tar.gz/{{ cosim_recipe_variables.tt_kmd_commit }}"
+        dest: /opt/cosim/tt-kmd.tar.gz
+        checksum: "sha256:{{ cosim_recipe_variables.tt_kmd_sha256 }}"
+        mode: '0644'
+        timeout: 120
+    - name: Extract driver sources
+      ansible.builtin.unarchive:
+        src: /opt/cosim/tt-kmd.tar.gz
+        dest: /opt/cosim/tt-kmd
+        remote_src: true
+        extra_opts: [--strip-components=1]
+    - name: Build and install driver for the selected kernel
+      ansible.builtin.shell: |
+        set -eu
+        make -j2 KDIR=/lib/modules/{{ kernel_release }}/build
+        make KDIR=/lib/modules/{{ kernel_release }}/build modules_install
+        depmod -a {{ kernel_release }}
+      args:
+        chdir: /opt/cosim/tt-kmd
+      changed_when: true
+    - name: Install the matching userspace API header
+      ansible.builtin.copy:
+        src: /opt/cosim/tt-kmd/ioctl.h
+        dest: /usr/local/include/tenstorrent/ioctl.h
+        remote_src: true
+        mode: '0644'
+    - name: Defer Tenstorrent driver loading
+      ansible.builtin.import_tasks: "{{ cosim_provision_files.defer_drivers }}"
+      vars:
+        cosim_deferred_drivers: [tenstorrent]
+    - name: Configure the serial console
+      ansible.builtin.import_tasks: "{{ cosim_provision_files.serial_console }}"
+    - name: Select the pinned kernel and serial console
+      ansible.builtin.shell: |
+        set -eu
+        uuid="$(grub-probe --target=fs_uuid /)"
+        entry="gnulinux-{{ kernel_release }}-advanced-$uuid"
+        cat > /etc/default/grub.d/99-cosim-ttsim.cfg <<EOF
+        GRUB_DISABLE_SUBMENU=y
+        GRUB_DEFAULT="$entry"
+        GRUB_CMDLINE_LINUX="console=ttyS0,115200n8"
+        EOF
+        update-grub
+        grep -F "$entry" /boot/grub/grub.cfg
+        update-initramfs -u -k {{ kernel_release }}
+      changed_when: true
+    - name: Record build metadata
+      ansible.builtin.shell: |
+        set -eu
+        echo '{{ kernel_release }}' > /opt/cosim/kernel-release
+        modinfo -k {{ kernel_release }} tenstorrent > /opt/cosim/tt-kmd-module.txt
+        dpkg-query -W -f='${Package}\t${Version}\n' > /opt/cosim/image-packages.tsv
+        echo '{{ cosim_recipe_variables.tt_kmd_commit }}' > /opt/cosim/tt-kmd-commit
+      changed_when: false
+    - name: Disable cloud-init after provisioning
+      ansible.builtin.copy:
+        dest: /etc/cloud/cloud-init.disabled
+        content: ''
+        mode: '0644'

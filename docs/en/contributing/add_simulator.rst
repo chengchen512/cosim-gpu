@@ -47,6 +47,7 @@ letters, digits, underscores or hyphens) with at least ``recipe.toml`` and
 
    [source]
    path = "third_party/<name>"
+   extra = []  # Optional additional source submodules
 
    [build]
    entry = "build.py"

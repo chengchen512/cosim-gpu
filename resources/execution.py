@@ -245,7 +245,7 @@ def sources(
                 checks = device.get("checks", {})
                 inputs.extend(map(Path, checks.get("sources", ())))
     for name in simulators:
-        inputs.append(simulator_recipe(workspace, name).source)
+        inputs.extend(simulator_recipe(workspace, name).sources)
     for identifier in images:
         recipe = image_recipe(workspace, identifier)
         inputs.extend(recipe.provision_files.values())

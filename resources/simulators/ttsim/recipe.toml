@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+schema = 1
+[source]
+path = "third_party/ttsim"
+extra = ["third_party/ttsim-qemu"]
+[build]
+entry = "build.py"
+config = "Release"
+binary = "qemu-system-x86_64"
+files = ["libttsim.so"]
+[runtime]
+binary = "python3"
+entry = "run.py"

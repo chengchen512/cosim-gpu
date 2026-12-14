@@ -208,6 +208,8 @@ struct Simulator {
 #[serde(deny_unknown_fields)]
 struct Source {
     path: String,
+    #[serde(default)]
+    extra: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -276,6 +278,9 @@ pub(crate) fn expand(
     let simulator: Simulator = read(&simulator_dir, &simulator_dir.join("recipe.toml"))?;
     ensure!(simulator.schema == 1, "unsupported simulator recipe schema");
     relative(&simulator.source.path, 0).context("simulator source")?;
+    for path in &simulator.source.extra {
+        relative(path, 0).context("extra simulator source")?;
+    }
     relative(&simulator.build.config, 1).context("simulator build config")?;
     relative(&simulator.build.binary, 1).context("simulator binary")?;
     contained(

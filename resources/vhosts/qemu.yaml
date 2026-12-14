@@ -4,7 +4,7 @@ kinds:
   qemu-vhost:
     role: vhost
     model: qemu
-    # Each device gets a PCIe root port at slots 0x10-0x17, eight functions each.
+    # Devices or their root ports use slots 0x10-0x17, eight functions each.
     max_devices: 64
     command: |
       {% set ns = namespace(argv=[
@@ -40,13 +40,18 @@ kinds:
         {% if device.pci.rom %}
           {% set client = dict(client, romfile=device.pci.rom) %}
         {% endif %}
-        {% set ns.argv = ns.argv + [
-          "-device", {"driver": "pcie-root-port", "id": port, "bus": "pcie.0",
-            "chassis": loop.index, "port": loop.index0,
-            "addr": "1" ~ (loop.index0 // 8) ~ "." ~ (loop.index0 % 8),
-            "multifunction": loop.index0 % 8 == 0} | tojson,
-          "-device", client | tojson
-        ] %}
+        {% set addr = "1" ~ (loop.index0 // 8) ~ "." ~ (loop.index0 % 8) %}
+        {% set multi = loop.index0 % 8 == 0 %}
+        {% if device.pci.root_bus %}
+          {% set client = dict(client, bus="pcie.0", addr=addr, multifunction=multi) %}
+        {% else %}
+          {% set ns.argv = ns.argv + [
+            "-device", {"driver": "pcie-root-port", "id": port, "bus": "pcie.0",
+              "chassis": loop.index, "port": loop.index0,
+              "addr": addr, "multifunction": multi} | tojson
+          ] %}
+        {% endif %}
+        {% set ns.argv = ns.argv + ["-device", client | tojson] %}
       {% endfor %}
       {% if disks | selectattr("bus", "equalto", "scsi") | list %}
         {% set ns.argv = ns.argv + ["-device", "virtio-scsi-pci,id=scsi"] %}

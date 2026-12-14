@@ -118,6 +118,11 @@ class SimulatorRecipe:
     inputs: tuple[Path, ...] = ()
     output_path: str | None = None
     runtime_needs_source: bool = False
+    extra_sources: tuple[Path, ...] = ()
+
+    @property
+    def sources(self) -> tuple[Path, ...]:
+        return (self.source, *self.extra_sources)
 
     def output(self, architecture: str | None = None) -> str:
         architecture = architecture or host_architecture()
@@ -227,7 +232,15 @@ def load_recipe(workspace: Path, identifier: str) -> SimulatorRecipe:
         or data["schema"] != 1
     ):
         raise ValueError("unsupported simulator recipe schema or fields")
+    if not isinstance(data["source"], dict):
+        raise ValueError("invalid simulator source table")
+    extra = data["source"].pop("extra", [])
     source = table(data, "source", {"path"})
+    if not isinstance(extra, list) or not all(isinstance(x, str) for x in extra):
+        raise ValueError("invalid extra simulator sources")
+    extra_sources = tuple(workspace / relative(x) for x in extra)
+    if any(not x.resolve().is_relative_to(workspace) for x in extra_sources):
+        raise ValueError("simulator source escapes workspace")
     build = data["build"]
     if not {"entry", "config", "binary"} <= set(build) or set(build) - {
         "entry",
@@ -310,6 +323,7 @@ def load_recipe(workspace: Path, identifier: str) -> SimulatorRecipe:
         inputs,
         build.get("output"),
         runtime_needs_source,
+        extra_sources,
     )
     if recipe.output_path is not None:
         recipe.build_directory(recipe.output_path)
