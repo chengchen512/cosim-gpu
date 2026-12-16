@@ -191,6 +191,17 @@ class RegressionProfileTests(unittest.TestCase):
         self.assertTrue(profile.network)
         self.assertEqual(profile.min_machines, 2)
 
+    def test_wormhole_auto_selects_tt_kmd_image_and_ttsim_suite(self):
+        topology = inspect(ROOT / "resources/machines/ubuntu-wormhole.yaml")
+        machine = topology["machines"][0]
+        image_id = machine["vhost"]["image"]["recipe"]
+        self.assertEqual(image_id, "ubuntu/24.04/x86_64/tt-kmd/2.13.1-pre")
+        recipe = load_recipe(ROOT, image_id)
+        self.assertEqual(
+            matching_suites(ROOT, [{**machine, "software": recipe.provides}]),
+            ["ttsim"],
+        )
+
     def test_runtime_overlay_applies_to_count_expanded_cluster(self):
         launcher = _debug_launcher()
         profile = load_suite_regression(
