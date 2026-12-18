@@ -198,7 +198,7 @@ CMake 与工具链要求属于模拟器构建实现，共享开发镜像提供�
 ----------------
 
 ``nic/ionic/rocm-ernic`` 通过现有 vfio-user 适配器导出 ionic RNIC。单机样例为
-``resources/machines/ubuntu-ionic.yaml``，双机样例为 ``resources/clusters/rdma-pair.yaml``。
+``resources/machines/ionic.yaml``，双机样例为 ``resources/clusters/ionic-2.yaml``。
 设备 ``args.backend`` 指定原生传输后端；未指定时使用 ``loopback``，双机分别指定
 ``tcp:manager:listen:5000`` 和 ``tcp:worker:127.0.0.1:5000`` （其他参数可通过 ``args.extra`` 透传）。并发会话应选择不同端口。
 
@@ -212,9 +212,9 @@ CMake 与工具链要求属于模拟器构建实现，共享开发镜像提供�
 
 .. code-block:: bash
 
-   just build-all --machine resources/clusters/rdma-pair.yaml
-   just test-machine resources/clusters/rdma-pair.yaml
-   just test-machine resources/clusters/mi300x-ionic-pair.yaml --dry-run
+   just build-all --machine resources/clusters/ionic-2.yaml
+   just test-machine resources/clusters/ionic-2.yaml
+   just test-machine resources/clusters/mi300x-ionic-2x1.yaml --dry-run
 
 单机可安装网卡驱动。RDMA 测试至少需要两台机器，使用 ``ibv_rc_pingpong -c``
 验证 RC 收发与接收缓冲区。跨机 ``rccl`` 测试在检测到 RDMA 端点时自动在集群全部 GPU 上

@@ -26,7 +26,7 @@ RCCL 回归为客户机添加私有 virtio 以太网。每台客户机各运行�
 
 - 每台机器独立选择 vHost、镜像、设备列表和内存池大小。
 - 机器之间不互相等待：一台机器的主机以状态 0 退出只结束该机器，其他机器继续运行。
-- 设备模拟器负责跨机通信。例如，``resources/clusters/rdma-pair.yaml`` 通过 rocm-ernic 的 TCP manager/worker 连接两台机器上的 Ionic 网卡。独立的 SST 网络实验见 :ref:`appendix-sst-and-placement`。
+- 设备模拟器负责跨机通信。例如，``resources/clusters/ionic-2.yaml`` 通过 rocm-ernic 的 TCP manager/worker 连接两台机器上的 Ionic 网卡。独立的 SST 网络实验见 :ref:`appendix-sst-and-placement`。
 - ``placement.agent`` 字段会被解析并保存，但 ``cosim run`` 在创建资源前拒绝远端放置。
 
 count 展开

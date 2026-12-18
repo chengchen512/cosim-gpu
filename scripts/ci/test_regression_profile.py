@@ -201,7 +201,7 @@ class RegressionProfileTests(unittest.TestCase):
 
     def test_load_suite_regression_works_without_profile_file(self):
         profile = load_suite_regression(
-            ROOT, ROOT / "resources/clusters/rdma-pair.yaml", "rdma"
+            ROOT, ROOT / "resources/clusters/ionic-2.yaml", "rdma"
         )
         self.assertEqual(profile.name, "rdma")
         self.assertTrue(profile.network)

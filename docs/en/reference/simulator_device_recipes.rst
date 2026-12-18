@@ -226,8 +226,8 @@ Using rocm-ernic
 ------------------
 
 ``nic/ionic/rocm-ernic`` exports an ionic RNIC through the existing vfio-user
-adapter. The single-machine example is ``resources/machines/ubuntu-ionic.yaml``;
-the pair is ``resources/clusters/rdma-pair.yaml``. Device ``args.backend``
+adapter. The single-machine example is ``resources/machines/ionic.yaml``;
+the pair is ``resources/clusters/ionic-2.yaml``. Device ``args.backend``
 selects the native transport: ``loopback`` by default, or
 ``tcp:manager:listen:5000`` and ``tcp:worker:127.0.0.1:5000`` for the pair
 (additional flags can be forwarded through ``args.extra``).
@@ -246,9 +246,9 @@ triggers an assertion during a cache size query.
 
 .. code-block:: bash
 
-   just build-all --machine resources/clusters/rdma-pair.yaml
-   just test-machine resources/clusters/rdma-pair.yaml
-   just test-machine resources/clusters/mi300x-ionic-pair.yaml --dry-run
+   just build-all --machine resources/clusters/ionic-2.yaml
+   just test-machine resources/clusters/ionic-2.yaml
+   just test-machine resources/clusters/mi300x-ionic-2x1.yaml --dry-run
 
 A single guest can install the NIC drivers. The RDMA test requires at least
 two machines and uses ``ibv_rc_pingpong -c`` to verify RC transfers and receive

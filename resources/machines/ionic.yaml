@@ -4,7 +4,7 @@ imports:
   - vhosts/qemu.yaml
   - devices/nic/ionic/rocm-ernic.yaml
 templates:
-  ubuntu-ionic:
+  ionic-machine:
     vhost:
       use: vhost-x86
       image: ubuntu/26.04/x86_64
@@ -13,4 +13,4 @@ templates:
     devices:
       - {id: nic, use: ionic}
 machines:
-  - {id: m0, use: ubuntu-ionic}
+  - {id: m0, use: ionic-machine}

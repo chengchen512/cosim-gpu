@@ -5,10 +5,10 @@ imports:
   - devices/gpu/mi455x/rocjitsu.yaml
   - devices/nic/ionic/rocm-ernic.yaml
 templates:
-  mi455x-ionic-pair:
+  mi455x-ionic-2:
     vhost: {use: vhost-x86, image: ubuntu/26.04/x86_64, root_bus: virtio}
     devices:
       - {id: gpu, use: mi455x, devices: 2}
       - {id: nic, use: ionic}
 machines:
-  - {id: m0, use: mi455x-ionic-pair}
+  - {id: m0, use: mi455x-ionic-2}

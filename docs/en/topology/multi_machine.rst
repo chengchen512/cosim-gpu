@@ -28,7 +28,7 @@ Multi-machine semantics
 
 - Each machine independently selects its vHost, image, device list and pool size.
 - Machines do not wait for each other: a host exiting with status 0 ends only its own machine, and the other machines keep running.
-- Device simulators handle cross-machine communication. In ``resources/clusters/rdma-pair.yaml``, the rocm-ernic TCP manager and worker connect the two machines' Ionic NICs. See :ref:`appendix-sst-and-placement` for the separate SST experiments.
+- Device simulators handle cross-machine communication. In ``resources/clusters/ionic-2.yaml``, the rocm-ernic TCP manager and worker connect the two machines' Ionic NICs. See :ref:`appendix-sst-and-placement` for the separate SST experiments.
 - ``placement.agent`` is parsed and stored, but ``cosim run`` rejects remote placement before creating any resource.
 
 count expansion
