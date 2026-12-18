@@ -140,6 +140,22 @@ class RegressionProfileTests(unittest.TestCase):
             matching_suites(ROOT, [pair, pair]),
             ["rccl", "rdma"],
         )
+        self.assertEqual(
+            matching_suites(ROOT, [node(1, "hip", "rccl")]), ["hip"]
+        )
+        self.assertEqual(matching_suites(ROOT, [node(8, "hip")]), ["hip"])
+        self.assertEqual(
+            matching_suites(ROOT, [node(1, "hip"), node(1, "hip")]), ["hip"]
+        )
+        self.assertEqual(
+            matching_suites(ROOT, [node(2, "hip", "rccl")]), ["rccl"]
+        )
+        self.assertEqual(
+            matching_suites(
+                ROOT, [node(1, "hip", "rccl"), node(1, "hip", "rccl")]
+            ),
+            ["rccl"],
+        )
 
     def test_isolated_guests_cannot_pass_a_pair_test(self):
         with tempfile.TemporaryDirectory() as name:

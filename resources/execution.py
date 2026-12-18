@@ -377,6 +377,7 @@ def main() -> None:
     command = commands.add_parser("test")
     command.add_argument("machine", type=Path)
     command.add_argument("--dry-run", action="store_true")
+    command.add_argument("--suite", action="append")
     command.add_argument("--test-timeout", type=int)
     command = commands.add_parser("build")
     command.add_argument("backends", nargs="*")
@@ -413,9 +414,14 @@ def main() -> None:
         if len(images) != 1 or any(not m["vhost"]["image"] for m in machines):
             parser.error("regressions require one shared guest image")
         recipe = image_recipe(ROOT, images[0])
-        suites = matching_suites(ROOT, [
-            {**m, "software": recipe.provides} for m in machines
-        ])
+        if args.suite:
+            suites = list(dict.fromkeys(args.suite))
+            for suite in suites:
+                load_suite_regression(ROOT, ROOT / machine, suite)
+        else:
+            suites = matching_suites(ROOT, [
+                {**m, "software": recipe.provides} for m in machines
+            ])
         plan = {"image": recipe.identifier, "suites": suites}
         print(json.dumps(plan), flush=True)
         if args.dry_run or not suites:

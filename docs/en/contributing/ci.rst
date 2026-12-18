@@ -144,14 +144,20 @@ initialization, use ``--test-timeout <seconds>`` to adjust the time limit per
 guest test. Each guest must provide the software in ``requires``.
 The suite sets a minimum machine count with ``min_machines``, a minimum GPU
 count per machine with ``min_gpus``, and a minimum total GPU count across
-the cluster with ``min_total_gpus``.
+the cluster with ``min_total_gpus``. An optional ``superseded_by`` list skips
+the suite automatically when any named replacement suite also matches (for
+example, ``hip`` sets ``superseded_by = ["rccl"]`` so HIP coverage is kept on
+multi-GPU topologies without RCCL). Pass
+``just test-machine <topology> --suite <suite>`` to override the selection.
 
 When each machine has at least one GPU, the cluster has at least two GPUs in
-total, and the image provides RCCL, the runner selects ``rccl``. On a single
-machine it runs local AllReduce across all GPUs; across multiple machines it
-runs AllReduce over all cluster GPUs, automatically using ``NET/IB`` when RDMA
-endpoints are published and ``NET/Socket`` otherwise. A single machine skips
-cross-machine RDMA tests even with multiple NICs.
+total, and the image provides RCCL, the runner selects ``rccl``. The suite
+reuses one communicator to verify ``all_reduce``, ``broadcast``, ``reduce``,
+``all_gather``, ``reduce_scatter`` and ``send_recv`` across all GPUs,
+automatically using ``NET/IB`` when RDMA endpoints are published,
+``NET/Socket`` for non-RDMA multi-machine clusters, and ``P2P/IPC`` on a single
+machine. A single machine skips cross-machine RDMA tests even with multiple
+NICs.
 
 Before vfio-user readiness, the backend publishes endpoints in
 ``node_dir/guest.json`` (``{"endpoints": [...]}``). The runner pairs endpoints

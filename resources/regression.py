@@ -84,6 +84,7 @@ def matching_suites(workspace: Path, machines: list[dict]) -> list[str]:
     fewest_gpus = min(map(gpu_count, machines), default=0)
     total_gpus = sum(map(gpu_count, machines))
     matches = []
+    specs = {}
     for path in sorted((workspace / "tests/recipes").glob("*/recipe.toml")):
         spec = tomllib.loads(path.read_text())
         required = set(spec.get("requires", ()))
@@ -94,8 +95,14 @@ def matching_suites(workspace: Path, machines: list[dict]) -> list[str]:
         if total_gpus < spec.get("min_total_gpus", 0):
             continue
         if all(required <= machine["software"] for machine in machines):
-            matches.append(path.parent.name)
-    return matches
+            name = path.parent.name
+            matches.append(name)
+            specs[name] = spec
+    matched = set(matches)
+    return [
+        name for name in matches
+        if not (set(specs[name].get("superseded_by", ())) & matched)
+    ]
 
 
 def load_profile(workspace: Path, profile: Path) -> Regression:
@@ -126,9 +133,15 @@ def _build_regression(
     suite = tomllib.loads(suite_file.read_text())
     if set(suite) - {
         "entry", "files", "workloads", "environment", "unset",
-        "requires", "min_gpus", "min_total_gpus", "min_machines", "network",
+        "requires", "min_gpus", "min_total_gpus", "superseded_by",
+        "min_machines", "network",
     }:
         raise ValueError("unknown test suite fields")
+    superseded = suite.get("superseded_by", [])
+    if not isinstance(superseded, list) or any(
+        not isinstance(item, str) for item in superseded
+    ):
+        raise ValueError("superseded_by must be a list of suite names")
     network = suite.get("network", False)
     if type(network) is not bool:
         raise ValueError("network must be a boolean")

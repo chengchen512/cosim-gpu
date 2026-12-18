@@ -19,9 +19,9 @@ NCCL_PROTO = "Simple"
 
 [files]
 "build.sh" = "tests/recipes/rccl/build.sh"
-"all_reduce.cpp" = "tests/recipes/rccl/all_reduce.cpp"
+"collectives.cpp" = "tests/recipes/rccl/collectives.cpp"
 
 [[workloads]]
-name = "all_reduce"
-source = "tests/recipes/rccl/all_reduce.cpp"
-pass_pattern = '(?m)^\[PASS\] RCCL AllReduce'
+name = "collectives"
+source = "tests/recipes/rccl/collectives.cpp"
+pass_pattern = '(?m)^\[PASS\] RCCL collectives \('

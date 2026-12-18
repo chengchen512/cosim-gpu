@@ -118,11 +118,15 @@ vHost 已使用的模拟器不会再次下载；任务执行共享会话检查�
 即可在已构建的镜像上执行。多卡初始化较慢时，可用 ``--test-timeout <秒数>``
 调整每项客户机测试的时间上限。``requires`` 指定各机必需的软件，
 ``min_machines`` 限定最少机器数，``min_gpus`` 限定每台机器最少的 GPU 数量，
-``min_total_gpus`` 限定集群总的 GPU 数量。
+``min_total_gpus`` 限定集群总的 GPU 数量；可选的 ``superseded_by`` 声明在指定套件已匹配时
+自动跳过当前套件（例如 ``hip`` 声明 ``superseded_by = ["rccl"]``，仅当镜像不提供 RCCL
+时仍在多卡拓扑上保留 ``hip``）。需要手动覆盖时可传入
+``just test-machine <拓扑> --suite <套件>``。
 
 每台机器至少有一张 GPU、集群总 GPU 不少于两张且镜像提供 RCCL 时，自动选择 ``rccl``。
-单机场景下验证本机 AllReduce；多机场景下在集群全部 GPU 上执行 AllReduce，若设备发布了
-RDMA 端点则自动走 ``NET/IB``，否则走 ``NET/Socket``。单机多网卡仍跳过跨机 RDMA 测试。
+该套件复用单个通信器依次验证 ``all_reduce``、``broadcast``、``reduce``、
+``all_gather``、``reduce_scatter`` 与 ``send_recv``；若设备发布了
+RDMA 端点则自动走 ``NET/IB``，否则跨机走 ``NET/Socket``、单机走 ``P2P/IPC``。单机多网卡仍跳过跨机 RDMA 测试。
 
 后端在 vfio-user 就绪前将端点写入 ``node_dir/guest.json`` （``{"endpoints": [...]}``）。
 运行器按 ``type`` 和 ``domain`` 跨机配对，并通过共享控制网络分配通信地址与端口。

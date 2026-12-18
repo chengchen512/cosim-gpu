@@ -4,9 +4,14 @@ set -euo pipefail
 share="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 bash "$share/build.sh"
 export NCCL_SOCKET_IFNAME="=lo"
+op="${1:-collectives}"
+if [[ $op == collectives ]]; then
+    op=all
+fi
 if [[ ${COSIM_TEST_GPU_P2P:-0} != 1 && -z ${COSIM_TEST_IP:-} ]]; then
     export NCCL_IB_DISABLE=1
-    exec timeout --kill-after=10 "$2" /tmp/all_reduce "$COSIM_TEST_GPU_COUNT"
+    exec timeout --kill-after=10 "$2" \
+        /tmp/collectives "$op" "$COSIM_TEST_GPU_COUNT"
 fi
 
 total=${COSIM_TEST_GPU_TOTAL:-$COSIM_TEST_GPU_COUNT}
@@ -84,7 +89,7 @@ pids=()
 for ((gpu = 0; gpu < COSIM_TEST_GPU_COUNT; gpu++)); do
     rank=$((${COSIM_TEST_GPU_OFFSET:-0} + gpu))
     ROCR_VISIBLE_DEVICES=$gpu timeout --kill-after=10 "$2" \
-        /tmp/all_reduce "$total" "$rank" >"$logs/$gpu" 2>&1 &
+        /tmp/collectives "$op" "$total" "$rank" >"$logs/$gpu" 2>&1 &
     pids+=("$!")
 done
 
@@ -118,4 +123,4 @@ if [[ ${COSIM_TEST_GPU_P2P:-0} == 1 ]] &&
     echo "Unexpected RCCL SHM fallback" >&2
     exit 1
 fi
-echo "[PASS] RCCL AllReduce ($total GPUs)"
+echo "[PASS] RCCL collectives ($total GPUs)"

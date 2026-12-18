@@ -11,9 +11,10 @@
 
    just test-machine
 
-测试运行器挂载 MI455X 设备资源，执行 ``initialize.sh``，然后运行 HIP 和 RCCL。
-双卡 AllReduce 的两个 rank 应各自输出 ``sum = 3``，数据通道显示 ``via P2P/IPC``。
-MI455X 使用 ``gfx1250-strict`` 编译目标。以下手动步骤专供 gem5 的 MI300X 示例使用。
+测试运行器挂载 MI455X 设备资源，执行 ``initialize.sh``，然后运行 RCCL 集合通信套件
+（``all_reduce``、``broadcast``、``reduce``、``all_gather``、``reduce_scatter``、
+``send_recv``），并核对数据通道显示 ``via P2P/IPC``。单卡 ``hip`` 套件默认在单卡拓扑下
+自动执行。MI455X 使用 ``gfx1250-strict`` 编译目标。以下手动步骤专供 gem5 的 MI300X 示例使用。
 
 运行时设备初始化
 ----------------

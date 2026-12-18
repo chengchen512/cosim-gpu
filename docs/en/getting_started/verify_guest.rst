@@ -11,10 +11,12 @@ Verify the default two-GPU rocjitsu machine from the host.
 
    just test-machine
 
-The runner mounts the MI455X assets, runs ``initialize.sh`` and exercises HIP and
-RCCL. Both AllReduce ranks should print ``sum = 3`` with ``via P2P/IPC`` data
-channels. MI455X uses the ``gfx1250-strict`` compilation target. The manual
-steps below apply specifically to the gem5 MI300X example.
+The runner mounts the MI455X assets, runs ``initialize.sh`` and exercises the
+RCCL collectives suite (``all_reduce``, ``broadcast``, ``reduce``,
+``all_gather``, ``reduce_scatter`` and ``send_recv``) while verifying
+``via P2P/IPC`` data channels. The single-GPU ``hip`` suite is auto-selected on
+single-GPU topologies. MI455X uses the ``gfx1250-strict`` compilation target. The
+manual steps below apply specifically to the gem5 MI300X example.
 
 Runtime device initialization
 -----------------------------
