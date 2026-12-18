@@ -60,6 +60,9 @@ kinds:
                 {"driver": "x3130-upstream", "id": "up" ~ i, "bus": root.id,
                  "x-atomic-route": true} | tojson] %}
             {% else %}
+              {% if device.pci.peer_switch %}
+                {% set root = dict(root, **{"x-atomic-comp32": true, "x-atomic-comp64": true}) %}
+              {% endif %}
               {% set ns.argv = ns.argv + ["-device", root | tojson] %}
             {% endif %}
           {% endif %}
