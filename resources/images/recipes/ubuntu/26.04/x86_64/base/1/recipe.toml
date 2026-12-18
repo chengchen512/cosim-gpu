@@ -5,21 +5,16 @@ schema = 2
 requires = ["ionic"]
 
 [components.rdma.files]
-rdma = "resources/images/tasks/ubuntu-rdma.yml"
-kernel_contract = "third_party/rocm-ernic/cmake/ErnicKernelModule.cmake"
+rdma = "resources/images/tasks/ionic.yml"
 guest_contract = "third_party/rocm-ernic/ci/images/guest/pins.env"
-kernel_install = "resources/images/recipes/ubuntu/26.04/x86_64/base/1/install-kernel.py"
-fetch_ionic = "third_party/rocm-ernic/ansible/files/scripts/fetch-ionic-sources.sh"
-setup_ionic = "third_party/rocm-ernic/ansible/files/scripts/setup-ionic-dkms.sh"
-uc_patch = "third_party/rocm-ernic/ansible/files/patches/0002-ionic-allocate-an-address-handle-for-UC-queue-pairs.patch"
 
 [components.hip]
 requires = ["amdgpu/gfx942"]
-files.hip = "resources/images/tasks/ubuntu-hip.yml"
+files.hip = "resources/images/tasks/hip.yml"
 
 [components.rccl]
 requires = ["hip"]
-files.rccl = "resources/images/tasks/ubuntu-rccl.yml"
+files.rccl = "resources/images/tasks/rccl.yml"
 
 [base]
 url = "https://cloud-images.ubuntu.com/releases/26.04/release-20261129/ubuntu-26.04-server-cloudimg-amd64.img"

@@ -75,6 +75,9 @@ PY
         export NCCL_NET=IB NCCL_NET_GDR_LEVEL=LOC
         export NCCL_IB_HCA="=$rdma_hca" NCCL_IB_GID_INDEX="$rdma_gid"
         net_channel="NET/IB"
+    elif [[ ${COSIM_TEST_REQUIRE_RDMA:-0} == 1 ]]; then
+        echo "Missing RDMA endpoint context for required NET/IB" >&2
+        exit 1
     else
         export NCCL_IB_DISABLE=1 NCCL_NET=Socket
         net_channel="NET/Socket"
