@@ -79,6 +79,37 @@ class SelectionTests(unittest.TestCase):
                 )
                 self.assertEqual(len(builds), len(plan["simulators"]))
 
+        for base in list_recipes(ROOT):
+            with self.subTest(requested=base):
+                expected_regressions = sorted(
+                    name
+                    for name, row in self.index.items()
+                    if any(
+                        image == base or image.split("+", 1)[0] == base
+                        for image in row["images"]
+                    )
+                )
+                expected_recipes = sorted(
+                    {
+                        image
+                        for name in expected_regressions
+                        for image in self.index[name]["images"]
+                    }
+                )
+                expected_simulators = {
+                    sim
+                    for name in expected_regressions
+                    for sim in self.index[name]["builds"]
+                }
+                result = select(self.index, [], requested=base)
+                self.assertEqual(result["regressions"], expected_regressions)
+                self.assertEqual(result["recipes"], expected_recipes)
+                builds = result["simulators"]["include"]
+                self.assertEqual(
+                    {row["simulator"] for row in builds},
+                    expected_simulators,
+                )
+
         for image in {i for row in self.index.values() for i in row["images"]}:
             with self.subTest(requested=image):
                 expected_regressions = sorted(
