@@ -168,15 +168,15 @@ vHost 与磁盘字段的权威说明见 :ref:`ref-topology-schema`\ 。
 新增拓扑、回归配置与镜像任务文件遵循以下约定（避免使用在“双卡/双机”间有歧义的
 ``-pair``，也避免使用易与显存大小混淆的 ``-<N>g``）：
 
-- ``resources/machines/``：``<device>[-<nic>][-<count>].yaml``（单卡省略
+- ``resources/machines/``：``<device>[-<nic>][-<count>].yaml`` （单卡省略
   ``-<count>``，如 ``ionic.yaml``、``mi300x-ionic.yaml``、
   ``mi455x-ionic-2.yaml``）。
-- ``resources/clusters/``：``<device>[-<nic>]-<nodes>x<gpus>.yaml``（无 GPU 时
+- ``resources/clusters/``：``<device>[-<nic>]-<nodes>x<gpus>.yaml`` （无 GPU 时
   用 ``-<nodes>``，如 ``ionic-2.yaml``、``mi300x-ionic-2x1.yaml``、
   ``mi455x-ionic-2x2.yaml``）。
-- ``tests/regressions/``：``<os>-<device>[-<nic>].toml``（如
+- ``tests/regressions/``：``<os>-<device>[-<nic>].toml`` （如
   ``ubuntu-ionic.toml``、``ubuntu-mi455x-ionic.toml``）。
-- ``tests/regressions/overlays/``：``<device>[-<nic>]-<purpose>.yaml``（如
+- ``tests/regressions/overlays/``：``<device>[-<nic>]-<purpose>.yaml`` （如
   ``mi300x-ci.yaml``、``mi455x-ionic-ci.yaml``）。
 - ``resources/images/tasks/``：``<component>.yml``，不加发行版前缀（如
   ``hip.yml``、``rccl.yml``、``ionic.yml``）。
