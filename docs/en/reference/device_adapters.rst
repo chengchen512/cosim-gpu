@@ -26,7 +26,7 @@ All device kinds run through the generic ``TemplateDevice`` adapter (declared vi
      - ``gem5``
      - ``gem5.opt`` with ``run.py`` and the device recipe
      - log marker, then the vfio-user socket
-     - a group of GPUs per instance
+     - one GPU per process
    * - ``qemu-device``
      - declared in ``resources/devices/pci/qemu-edu.yaml`` (``qmp: true``)
      - ``qemu``
@@ -43,7 +43,7 @@ All device kinds run through the generic ``TemplateDevice`` adapter (declared vi
 gem5-mi300x
 -----------
 
-The ``gpu/mi300x/gem5`` recipe declares the ``gem5-mi300x`` kind and launches one instance through the generic command template. Its ``devices`` count selects native ``--num-gpus``; every card gets a vfio-user socket and a separate VRAM region.
+The ``gpu/mi300x/gem5`` recipe declares the ``gem5-mi300x`` kind and starts one GPU per process through the generic command template; the recipe fixes ``--num-gpus=1``, and multiple gem5 GPUs use ``count`` to launch separate device processes. Single-process multi-device grouping (``devices: N``) is reserved for backends that declare ``requirements.max_devices`` (such as ``gpu/mi455x/rocjitsu``).
 
 .. list-table::
    :header-rows: 1
@@ -95,7 +95,7 @@ Rendered command:
             --mem-size=<ram>B --host-memory-ranges=<json> \
             --num-compute-units=<n> --num-gpus=1
 
-Probes run in order: wait for the default log marker ``MI300XVfioUser: listening on <socket> (vfio-user protocol)`` (or the ``ready_log`` override), then confirm that every device socket exists. A machine with a ``gem5-mi300x`` device requires a host ``memory_map``.
+Probes run in order: wait for the default log marker ``MI300XVfioUser: listening on <socket> (vfio-user protocol)`` (or the ``ready_log`` override), then confirm that the socket exists. A machine with a ``gem5-mi300x`` device requires a host ``memory_map``.
 
 qemu-device
 -----------

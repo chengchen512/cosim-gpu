@@ -54,7 +54,7 @@ count 展开
    * - ``cluster-4x8.yaml``
      - 4（``m0`` 到 ``m3``\ ）
      - 每台 32 GiB RAM + 8 × 8 GiB VRAM = 96 GiB 池
-     - 4 个 KVM 主机 + 4 个 gem5 进程；``cosim graph`` 的示例输入
+     - 4 个 KVM 主机 + 32 个 gem5 进程；``cosim graph`` 的示例输入
    * - ``cluster-placed.yaml``
      - 2
      - 每台与 ``cluster-4x8`` 相同
@@ -105,7 +105,7 @@ count 展开
    just run-topology resources/clusters/tcg-pair.yaml --run-for 5
 
 - ``cosim graph`` 把每台机器渲染为一个 Mermaid 子图，并画出主机与设备的 vfio-user 边。
-- 运行前先估算资源：``cluster-4x8`` 需要 4 × 96 GiB 内存池、4 个 QEMU 主机和 4 个 gem5 进程，池目录必须有足够空间。
+- 运行前先估算资源：``cluster-4x8`` 需要 4 × 96 GiB 内存池、4 个 QEMU 主机和 32 个 gem5 进程，池目录必须有足够空间。
 - 运行约束与单机相同：Linux glibc 与 ``setpriv``\ ，设备先于主机启动、后于主机停止；见 :ref:`launcher-session-lifecycle`\ 。
 
 限制

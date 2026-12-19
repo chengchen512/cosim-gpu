@@ -56,7 +56,7 @@ Cluster samples
    * - ``cluster-4x8.yaml``
      - 4 (``m0`` to ``m3``)
      - 32 GiB RAM + 8 × 8 GiB VRAM = 96 GiB pool each
-     - 4 KVM hosts and 4 gem5 processes; the example input of ``cosim graph``
+     - 4 KVM hosts and 32 gem5 processes; the example input of ``cosim graph``
    * - ``cluster-placed.yaml``
      - 2
      - Same as ``cluster-4x8`` per machine
@@ -107,7 +107,7 @@ Running multiple machines
    just run-topology resources/clusters/tcg-pair.yaml --run-for 5
 
 - ``cosim graph`` renders each machine as a Mermaid subgraph and draws the vfio-user edges between hosts and devices.
-- Estimate resources first: ``cluster-4x8`` needs 4 × 96 GiB pools, 4 QEMU hosts and 4 gem5 processes, and the pool directory needs enough space.
+- Estimate resources first: ``cluster-4x8`` needs 4 × 96 GiB pools, 4 QEMU hosts and 32 gem5 processes, and the pool directory needs enough space.
 - Run constraints are the same as for one machine: Linux glibc and ``setpriv``, devices start before their host and stop after it; see :ref:`launcher-session-lifecycle`.
 
 Limitations

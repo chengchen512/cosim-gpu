@@ -26,7 +26,7 @@
      - ``gem5``
      - ``gem5.opt`` + ``run.py`` 和设备配方
      - 日志标记，然后 vfio-user socket
-     - 每实例一组 GPU
+     - 每进程一个 GPU
    * - ``qemu-device``
      - 在 ``resources/devices/pci/qemu-edu.yaml`` 中声明（``qmp: true``）
      - ``qemu``
@@ -43,7 +43,7 @@
 gem5-mi300x
 -----------
 
-``gpu/mi300x/gem5`` 配方声明 ``gem5-mi300x`` kind，通过通用命令模板启动一个实例。条目的 ``devices`` 决定原生 ``--num-gpus``，每卡对应一个 vfio-user socket 与独立 VRAM 区域。
+``gpu/mi300x/gem5`` 配方声明 ``gem5-mi300x`` kind，通过通用命令模板以每进程一个 GPU 的方式启动；配方固定传入 ``--num-gpus=1``，多张 gem5 GPU 需通过 ``count`` 启动多个独立设备进程。单进程多卡分组（``devices: N``）仅适用于声明了 ``requirements.max_devices`` 的后端（如 ``gpu/mi455x/rocjitsu``）。
 
 .. list-table::
    :header-rows: 1
@@ -94,7 +94,7 @@ gem5-mi300x
             --mem-size=<ram>B --host-memory-ranges=<json> \
             --num-compute-units=<n> --num-gpus=1
 
-就绪探测按顺序执行：先等日志出现默认标记 ``MI300XVfioUser: listening on <socket> (vfio-user protocol)`` （或 ``ready_log`` 覆盖值），再确认所有设备 socket 存在。机器含 ``gem5-mi300x`` 设备时 host 必须声明 ``memory_map``。
+就绪探测按顺序执行：先等日志出现默认标记 ``MI300XVfioUser: listening on <socket> (vfio-user protocol)`` （或 ``ready_log`` 覆盖值），再确认 socket 存在。机器含 ``gem5-mi300x`` 设备时 host 必须声明 ``memory_map``。
 
 qemu-device
 -----------
