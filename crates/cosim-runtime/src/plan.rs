@@ -156,6 +156,7 @@ fn plan_machine(
         .iter()
         .map(|disk| disk_plan(disk, &machine.id, layout))
         .collect::<Result<Vec<_>>>()?;
+    let first_process = processes.len();
     let mut dependencies = Vec::with_capacity(machine.devices.len());
     let mut sockets = Vec::with_capacity(machine.devices.len());
     for device in &machine.devices {
@@ -243,6 +244,19 @@ fn plan_machine(
         },
         env,
     )?);
+    let mut claimed = BTreeMap::<String, &str>::new();
+    for planned in &processes[first_process..] {
+        for endpoint in &planned.endpoints {
+            let key = endpoint.to_string_lossy().to_ascii_lowercase();
+            if let Some(owner) = claimed.insert(key, planned.id.as_str()) {
+                anyhow::bail!(
+                    "socket {} is claimed by both {owner} and {}",
+                    endpoint.display(),
+                    planned.id
+                );
+            }
+        }
+    }
     Ok(MachinePlan {
         id: machine.id.clone(),
         pool,
