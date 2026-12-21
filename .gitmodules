@@ -12,7 +12,8 @@
 	branch = gevico/cosim-gpu
 [submodule "rocm-systems"]
 	path = third_party/rocm-systems
-	url = https://github.com/ROCm/rocm-systems.git
+	url = https://github.com/cosim-gpu/rocm-systems.git
+	branch = cosim-gpu
 	shallow = true
 [submodule "third_party/ttsim"]
 	path = third_party/ttsim
