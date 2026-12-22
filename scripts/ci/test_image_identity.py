@@ -123,6 +123,49 @@ class ReusableImageInputTests(unittest.TestCase):
                 input_fingerprint(workspace, recipe, tools)["input_key"],
             )
 
+    def test_rebuilt_same_qemu_version_preserves_image_key(self):
+        recipe_id = _discover_recipe()
+        with tempfile.TemporaryDirectory() as name:
+            workspace = Path(name)
+            shutil.copytree(
+                WORKSPACE / "resources/images/packer",
+                workspace / "resources/images/packer",
+            )
+            _copy_recipe_inputs(workspace, recipe_id, include_candidates=True)
+            recipe = load_recipe(workspace, recipe_id)
+            first_tools = Toolchain(
+                workspace / "qemu",
+                recipe.architecture,
+                workspace / "qemu-img",
+                "QEMU emulator version 11.1.2 (v10.1.0-rc1-8832-g9b275a4b17)",
+                "0" * 64,
+                "qemu-img version 11.1.2 (v10.1.0-rc1-8832-g9b275a4b17)",
+                "1" * 64,
+            )
+            rebuilt_tools = Toolchain(
+                workspace / "qemu",
+                recipe.architecture,
+                workspace / "qemu-img",
+                first_tools.qemu_version,
+                "a" * 64,
+                first_tools.qemu_img_version,
+                "b" * 64,
+            )
+            upgraded_tools = Toolchain(
+                workspace / "qemu",
+                recipe.architecture,
+                workspace / "qemu-img",
+                "QEMU emulator version 11.1.2 (v10.1.0-rc1-8833-g1234567890)",
+                "a" * 64,
+                first_tools.qemu_img_version,
+                "b" * 64,
+            )
+            first = input_fingerprint(workspace, recipe, first_tools)
+            rebuilt = input_fingerprint(workspace, recipe, rebuilt_tools)
+            upgraded = input_fingerprint(workspace, recipe, upgraded_tools)
+            self.assertEqual(first["input_key"], rebuilt["input_key"])
+            self.assertNotEqual(first["input_key"], upgraded["input_key"])
+
     def test_recipe_sources_exclude_deleted_worktree_files(self):
         recipe_id = _discover_recipe()
         with tempfile.TemporaryDirectory() as name:

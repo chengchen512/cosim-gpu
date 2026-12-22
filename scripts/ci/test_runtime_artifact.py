@@ -293,6 +293,11 @@ class RuntimeArtifactTests(unittest.TestCase):
                 "$(nproc)",
                 "1",
             ),
+            (
+                ".gitmodules",
+                "url = git@github.com:gevico/gem5.git",
+                "url = https://example.invalid/gem5.git",
+            ),
         ):
             with self.subTest(file=name):
                 original = (self.root / name).read_text()
@@ -300,6 +305,17 @@ class RuntimeArtifactTests(unittest.TestCase):
                     self.assertNotEqual(
                         original_key, runtime_artifact.build_key("gem5")
                     )
+
+    def test_unrelated_gitmodule_entries_keep_the_gem5_key(self):
+        original_key = runtime_artifact.build_key("gem5")
+        original = (self.root / ".gitmodules").read_text()
+        updated = original.replace(
+            "https://github.com/cosim-gpu/rocm-systems.git",
+            "https://example.invalid/rocm-systems.git",
+        )
+        self.assertNotEqual(original, updated)
+        with self.changed(".gitmodules", updated):
+            self.assertEqual(original_key, runtime_artifact.build_key("gem5"))
 
     @unittest.skipUnless(
         shutil.which("cc") and shutil.which("readelf"),

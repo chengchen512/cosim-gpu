@@ -117,10 +117,6 @@ jobs:
           just-version: 1.51.0
       - name: Install the workflow parser
         run: sudo apt-get update && sudo apt-get install -y python3-yaml
-      - name: Initialize selected simulator sources
-        run: |
-          git config --global url."https://github.com/".insteadOf "git@github.com:"
-          just dev-sources --simulator "$SIMULATOR"
       - name: Identify complete build inputs
         id: key
         run: echo "key=$(just ci-runtime key "$SIMULATOR" --targets-json "$TARGETS")" >> "$GITHUB_OUTPUT"
@@ -129,6 +125,11 @@ jobs:
         with:
           path: build/cache/runtime/
           key: simulator-v3-${{ steps.key.outputs.key }}
+      - name: Initialize selected simulator sources
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          git config --global url."https://github.com/".insteadOf "git@github.com:"
+          just dev-sources --simulator "$SIMULATOR"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: steps.cache.outputs.cache-hit != 'true'
         with:

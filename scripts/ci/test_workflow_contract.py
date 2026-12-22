@@ -475,6 +475,22 @@ class WorkflowContracts(unittest.TestCase):
             publication["with"]["name"],
             "${{ matrix.simulator }}-runtime-${{ github.run_id }}-${{ github.run_attempt }}",
         )
+        build_steps = jobs["build-simulators"]["steps"]
+        restore_idx = next(
+            i
+            for i, step in enumerate(build_steps)
+            if step.get("uses", "").startswith("actions/cache/restore@")
+        )
+        init_idx = next(
+            i
+            for i, step in enumerate(build_steps)
+            if "just dev-sources" in step.get("run", "")
+        )
+        self.assertLess(restore_idx, init_idx)
+        self.assertEqual(
+            build_steps[init_idx].get("if"),
+            "steps.cache.outputs.cache-hit != 'true'",
+        )
 
     def test_gate_rejects_skipped_required_producers(self):
         command = workflow("build.yml")["jobs"]["regression"]["steps"][0]["run"]
