@@ -3,6 +3,7 @@
 """Transfer recipe-selected simulator builds with verified source and tools."""
 
 import argparse
+import configparser
 import errno
 import gzip
 import hashlib
@@ -75,8 +76,27 @@ def image_id(image: str) -> str:
     ).strip()
 
 
+def _submodule_config(recipe) -> dict[str, dict[str, str]]:
+    from resources.execution import submodule_paths
+
+    modules = set(submodule_paths(ROOT, recipe.sources))
+    if not modules:
+        return {}
+    config = configparser.RawConfigParser()
+    config.read(ROOT / ".gitmodules")
+    selected = {}
+    for section in config.sections():
+        path = config[section].get("path")
+        if path in modules:
+            selected[path] = {
+                "section": section,
+                **dict(sorted(config.items(section))),
+            }
+    return dict(sorted(selected.items()))
+
+
 def build_key(
-    simulator: str, targets=(), *, require_checkout: bool = True
+    simulator: str, targets=(), *, require_checkout: bool = False
 ) -> str:
     import yaml
 
@@ -103,7 +123,6 @@ def build_key(
         for name in (
             "scripts/host/dev.sh",
             "scripts/ci/runtime_artifact.py",
-            ".gitmodules",
             "resources/simulators/__init__.py",
             "resources/simulators/cli.py",
             "resources/simulators/recipe.py",
@@ -114,6 +133,7 @@ def build_key(
     inputs = {
         "simulator": simulator,
         "source": identity["simulator"],
+        "submodules": _submodule_config(recipe),
         "architecture": host_architecture(),
         "targets": sorted(set(targets)),
         "image_id": os.environ["COSIM_BUILD_IMAGE_ID"],
@@ -187,15 +207,14 @@ def validate(
     source: Path, simulator: str, image: str, targets=(), *, publication=False
 ) -> dict:
     manifest = json.loads((source / "manifest.json").read_text())
-    require_checkout = not publication
-    identity = source_identity(simulator, require_checkout=require_checkout)
+    identity = source_identity(simulator, require_checkout=False)
     expected = {
         "version": 3,
         "simulator": simulator,
         "build_key": build_key(
             simulator,
             manifest["targets"] if publication else targets,
-            require_checkout=require_checkout,
+            require_checkout=False,
         ),
         "architecture": host_architecture(),
         "image": image,
@@ -294,7 +313,7 @@ def package(output: Path, simulator: str, image: str, targets=()) -> None:
         "build_source": identity,
         "build_run": os.environ.get("GITHUB_RUN_ID", "local"),
         "build_attempt": os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
-        "build_key": build_key(simulator, targets),
+        "build_key": build_key(simulator, targets, require_checkout=True),
         "artifacts": artifacts,
         "shared_libraries": shared_libraries,
         "targets": sorted(set(targets)),
@@ -323,7 +342,7 @@ def reuse(
                 raise
             shutil.copy2(source / name, destination)
     manifest.update(
-        source=source_identity(simulator),
+        source=source_identity(simulator, require_checkout=False),
         run_id=os.environ.get("GITHUB_RUN_ID", "local"),
         run_attempt=os.environ.get("GITHUB_RUN_ATTEMPT", "local"),
     )
